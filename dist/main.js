@@ -1,2 +1,194 @@
-(()=>{"use strict";const e="Check the city name and try again.",t="Weather service returned an invalid response. Please try again.",n=async function(n){if("string"!=typeof n||""===n.trim())throw new Error(e);const r=new URL("/api/weather","https://project-weather-api.msdanmallan.workers.dev");let i,a;r.searchParams.set("city",n);try{i=await fetch(r)}catch{throw new Error("Unable to connect to the weather service. Check your connection and try again.")}if(!i.ok){if(400===i.status)throw new Error(e);if(429===i.status)throw new Error("Too many searches. Please wait a moment and try again.");throw new Error("Weather service is temporarily unavailable. Please try again.")}try{a=await i.json()}catch{throw new Error(t)}if(!function(e){return null!==e&&"object"==typeof e&&!Array.isArray(e)&&"string"==typeof e.name&&"string"==typeof e.country&&Number.isFinite(e.temp_c)&&Number.isFinite(e.feelslike_c)&&Number.isFinite(e.humidity)&&Number.isFinite(e.wind_kph)}(a))throw new Error(t);return a};!function(e=document,t=n){const r=e.querySelector(".display"),i=e.querySelector(".city-name"),a=e.querySelector(".country"),o=e.querySelector(".temp"),s=e.querySelector(".feels-like"),c=e.querySelector(".humidity"),l=e.querySelector(".wind"),y=e.getElementById("city"),u=e.getElementById("submit-button"),h=e.createElement("p");h.setAttribute("role","alert"),h.setAttribute("aria-live","assertive"),h.hidden=!0,u.parentElement.insertAdjacentElement("afterend",h),u.addEventListener("click",async e=>{e.preventDefault();const n=y.value;if(""!==n.trim()){h.textContent="",h.hidden=!0,r.setAttribute("style","display: none;"),i.textContent="",a.textContent="",o.textContent="",s.textContent="",c.textContent="",l.textContent="";try{const e=await t(n);i.textContent=`${e.name}, `,a.textContent=e.country,o.textContent=`${e.temp_c} °C`,s.textContent=`Feels like: ${e.feelslike_c} °C`,c.textContent=`Humidity: ${e.humidity}%`,l.textContent=`Wind: ${e.wind_kph} kmph`,r.setAttribute("style","display: flex;")}catch(e){h.textContent=e instanceof Error?e.message:"Unable to retrieve weather. Please try again.",h.hidden=!1}}})}()})();
-//# sourceMappingURL=data:application/json;charset=utf-8;base64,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Q0NqREEsRSIsInNvdXJjZXMiOlsid2VicGFjazovL3Byb2plY3Qtd2VhdGhlci1hcHAvLi9zcmMvbG9naWMuanMiLCJ3ZWJwYWNrOi8vcHJvamVjdC13ZWF0aGVyLWFwcC8uL3NyYy9kb20uanMiLCJ3ZWJwYWNrOi8vcHJvamVjdC13ZWF0aGVyLWFwcC8uL3NyYy9pbmRleC5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJjb25zdCBXRUFUSEVSX1dPUktFUl9CQVNFX1VSTCA9ICdodHRwczovL3Byb2plY3Qtd2VhdGhlci1hcGkubXNkYW5tYWxsYW4ud29ya2Vycy5kZXYnO1xuXG5jb25zdCBFUlJPUl9NRVNTQUdFUyA9IHtcbiAgaW52YWxpZENpdHk6ICdDaGVjayB0aGUgY2l0eSBuYW1lIGFuZCB0cnkgYWdhaW4uJyxcbiAgdG9vTWFueVJlcXVlc3RzOiAnVG9vIG1hbnkgc2VhcmNoZXMuIFBsZWFzZSB3YWl0IGEgbW9tZW50IGFuZCB0cnkgYWdhaW4uJyxcbiAgdW5hdmFpbGFibGU6ICdXZWF0aGVyIHNlcnZpY2UgaXMgdGVtcG9yYXJpbHkgdW5hdmFpbGFibGUuIFBsZWFzZSB0cnkgYWdhaW4uJyxcbiAgaW52YWxpZFJlc3BvbnNlOiAnV2VhdGhlciBzZXJ2aWNlIHJldHVybmVkIGFuIGludmFsaWQgcmVzcG9uc2UuIFBsZWFzZSB0cnkgYWdhaW4uJyxcbiAgbmV0d29yazogJ1VuYWJsZSB0byBjb25uZWN0IHRvIHRoZSB3ZWF0aGVyIHNlcnZpY2UuIENoZWNrIHlvdXIgY29ubmVjdGlvbiBhbmQgdHJ5IGFnYWluLicsXG59O1xuXG5mdW5jdGlvbiBoYXNWYWxpZFdlYXRoZXJGaWVsZHMod2VhdGhlcikge1xuICByZXR1cm4gd2VhdGhlciAhPT0gbnVsbFxuICAgICYmIHR5cGVvZiB3ZWF0aGVyID09PSAnb2JqZWN0J1xuICAgICYmICFBcnJheS5pc0FycmF5KHdlYXRoZXIpXG4gICAgJiYgdHlwZW9mIHdlYXRoZXIubmFtZSA9PT0gJ3N0cmluZydcbiAgICAmJiB0eXBlb2Ygd2VhdGhlci5jb3VudHJ5ID09PSAnc3RyaW5nJ1xuICAgICYmIE51bWJlci5pc0Zpbml0ZSh3ZWF0aGVyLnRlbXBfYylcbiAgICAmJiBOdW1iZXIuaXNGaW5pdGUod2VhdGhlci5mZWVsc2xpa2VfYylcbiAgICAmJiBOdW1iZXIuaXNGaW5pdGUod2VhdGhlci5odW1pZGl0eSlcbiAgICAmJiBOdW1iZXIuaXNGaW5pdGUod2VhdGhlci53aW5kX2twaCk7XG59XG5cbmFzeW5jIGZ1bmN0aW9uIGV4dHJhY3RXZWF0aGVyRGV0YWlscyhjaXR5KSB7XG4gIGlmICh0eXBlb2YgY2l0eSAhPT0gJ3N0cmluZycgfHwgY2l0eS50cmltKCkgPT09ICcnKSB7XG4gICAgdGhyb3cgbmV3IEVycm9yKEVSUk9SX01FU1NBR0VTLmludmFsaWRDaXR5KTtcbiAgfVxuXG4gIGNvbnN0IHVybCA9IG5ldyBVUkwoJy9hcGkvd2VhdGhlcicsIFdFQVRIRVJfV09SS0VSX0JBU0VfVVJMKTtcbiAgdXJsLnNlYXJjaFBhcmFtcy5zZXQoJ2NpdHknLCBjaXR5KTtcblxuICBsZXQgcmVzcG9uc2U7XG4gIHRyeSB7XG4gICAgcmVzcG9uc2UgPSBhd2FpdCBmZXRjaCh1cmwpO1xuICB9IGNhdGNoIHtcbiAgICB0aHJvdyBuZXcgRXJyb3IoRVJST1JfTUVTU0FHRVMubmV0d29yayk7XG4gIH1cblxuICBpZiAoIXJlc3BvbnNlLm9rKSB7XG4gICAgaWYgKHJlc3BvbnNlLnN0YXR1cyA9PT0gNDAwKSB0aHJvdyBuZXcgRXJyb3IoRVJST1JfTUVTU0FHRVMuaW52YWxpZENpdHkpO1xuICAgIGlmIChyZXNwb25zZS5zdGF0dXMgPT09IDQyOSkgdGhyb3cgbmV3IEVycm9yKEVSUk9SX01FU1NBR0VTLnRvb01hbnlSZXF1ZXN0cyk7XG4gICAgdGhyb3cgbmV3IEVycm9yKEVSUk9SX01FU1NBR0VTLnVuYXZhaWxhYmxlKTtcbiAgfVxuXG4gIGxldCB3ZWF0aGVyO1xuICB0cnkge1xuICAgIHdlYXRoZXIgPSBhd2FpdCByZXNwb25zZS5qc29uKCk7XG4gIH0gY2F0Y2gge1xuICAgIHRocm93IG5ldyBFcnJvcihFUlJPUl9NRVNTQUdFUy5pbnZhbGlkUmVzcG9uc2UpO1xuICB9XG5cbiAgaWYgKCFoYXNWYWxpZFdlYXRoZXJGaWVsZHMod2VhdGhlcikpIHtcbiAgICB0aHJvdyBuZXcgRXJyb3IoRVJST1JfTUVTU0FHRVMuaW52YWxpZFJlc3BvbnNlKTtcbiAgfVxuXG4gIHJldHVybiB3ZWF0aGVyO1xufVxuXG5leHBvcnQgZGVmYXVsdCBleHRyYWN0V2VhdGhlckRldGFpbHM7XG4iLCJpbXBvcnQgZXh0cmFjdFdlYXRoZXJEZXRhaWxzIGZyb20gJy4vbG9naWMuanMnO1xuXG5mdW5jdGlvbiBwb3B1bGF0ZURpc3BsYXkoZG9jdW1lbnRSZWYgPSBkb2N1bWVudCwgbG9va3VwV2VhdGhlciA9IGV4dHJhY3RXZWF0aGVyRGV0YWlscykge1xuICBjb25zdCBkaXNwbGF5RWxlbWVudCA9IGRvY3VtZW50UmVmLnF1ZXJ5U2VsZWN0b3IoJy5kaXNwbGF5Jyk7XG4gIGNvbnN0IGNpdHlOYW1lRWxlbWVudCA9IGRvY3VtZW50UmVmLnF1ZXJ5U2VsZWN0b3IoJy5jaXR5LW5hbWUnKTtcbiAgY29uc3QgY291bnRyeUVsZW1lbnQgPSBkb2N1bWVudFJlZi5xdWVyeVNlbGVjdG9yKCcuY291bnRyeScpO1xuICBjb25zdCB0ZW1wRWxlbWVudCA9IGRvY3VtZW50UmVmLnF1ZXJ5U2VsZWN0b3IoJy50ZW1wJyk7XG4gIGNvbnN0IGZlZWxzTGlrZUVsZW1lbnQgPSBkb2N1bWVudFJlZi5xdWVyeVNlbGVjdG9yKCcuZmVlbHMtbGlrZScpO1xuICBjb25zdCBodW1pZGl0eUVsZW1lbnQgPSBkb2N1bWVudFJlZi5xdWVyeVNlbGVjdG9yKCcuaHVtaWRpdHknKTtcbiAgY29uc3Qgd2luZEVsZW1lbnQgPSBkb2N1bWVudFJlZi5xdWVyeVNlbGVjdG9yKCcud2luZCcpO1xuICBjb25zdCBpbnB1dENpdHlFbGVtZW50ID0gZG9jdW1lbnRSZWYuZ2V0RWxlbWVudEJ5SWQoJ2NpdHknKTtcbiAgY29uc3Qgc3VibWl0QnV0dG9uRWxlbWVudCA9IGRvY3VtZW50UmVmLmdldEVsZW1lbnRCeUlkKCdzdWJtaXQtYnV0dG9uJyk7XG4gIGNvbnN0IGVycm9yTWVzc2FnZUVsZW1lbnQgPSBkb2N1bWVudFJlZi5jcmVhdGVFbGVtZW50KCdwJyk7XG5cbiAgZXJyb3JNZXNzYWdlRWxlbWVudC5zZXRBdHRyaWJ1dGUoJ3JvbGUnLCAnYWxlcnQnKTtcbiAgZXJyb3JNZXNzYWdlRWxlbWVudC5zZXRBdHRyaWJ1dGUoJ2FyaWEtbGl2ZScsICdhc3NlcnRpdmUnKTtcbiAgZXJyb3JNZXNzYWdlRWxlbWVudC5oaWRkZW4gPSB0cnVlO1xuICBzdWJtaXRCdXR0b25FbGVtZW50LnBhcmVudEVsZW1lbnQuaW5zZXJ0QWRqYWNlbnRFbGVtZW50KCdhZnRlcmVuZCcsIGVycm9yTWVzc2FnZUVsZW1lbnQpO1xuXG4gIHN1Ym1pdEJ1dHRvbkVsZW1lbnQuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBhc3luYyAoZXZlbnQpID0+IHtcbiAgICBldmVudC5wcmV2ZW50RGVmYXVsdCgpO1xuICAgIGNvbnN0IGlucHV0VmFsdWUgPSBpbnB1dENpdHlFbGVtZW50LnZhbHVlO1xuXG4gICAgaWYgKGlucHV0VmFsdWUudHJpbSgpICE9PSAnJykge1xuICAgICAgZXJyb3JNZXNzYWdlRWxlbWVudC50ZXh0Q29udGVudCA9ICcnO1xuICAgICAgZXJyb3JNZXNzYWdlRWxlbWVudC5oaWRkZW4gPSB0cnVlO1xuICAgICAgZGlzcGxheUVsZW1lbnQuc2V0QXR0cmlidXRlKCdzdHlsZScsICdkaXNwbGF5OiBub25lOycpO1xuICAgICAgY2l0eU5hbWVFbGVtZW50LnRleHRDb250ZW50ID0gJyc7XG4gICAgICBjb3VudHJ5RWxlbWVudC50ZXh0Q29udGVudCA9ICcnO1xuICAgICAgdGVtcEVsZW1lbnQudGV4dENvbnRlbnQgPSAnJztcbiAgICAgIGZlZWxzTGlrZUVsZW1lbnQudGV4dENvbnRlbnQgPSAnJztcbiAgICAgIGh1bWlkaXR5RWxlbWVudC50ZXh0Q29udGVudCA9ICcnO1xuICAgICAgd2luZEVsZW1lbnQudGV4dENvbnRlbnQgPSAnJztcblxuICAgICAgdHJ5IHtcbiAgICAgICAgY29uc3QgYXBwRGV0YWlsc09iaiA9IGF3YWl0IGxvb2t1cFdlYXRoZXIoaW5wdXRWYWx1ZSk7XG4gICAgICAgIGNpdHlOYW1lRWxlbWVudC50ZXh0Q29udGVudCA9IGAke2FwcERldGFpbHNPYmoubmFtZX0sIGA7XG4gICAgICAgIGNvdW50cnlFbGVtZW50LnRleHRDb250ZW50ID0gYXBwRGV0YWlsc09iai5jb3VudHJ5O1xuICAgICAgICB0ZW1wRWxlbWVudC50ZXh0Q29udGVudCA9IGAke2FwcERldGFpbHNPYmoudGVtcF9jfSDCsENgO1xuICAgICAgICBmZWVsc0xpa2VFbGVtZW50LnRleHRDb250ZW50ID0gYEZlZWxzIGxpa2U6ICR7YXBwRGV0YWlsc09iai5mZWVsc2xpa2VfY30gwrBDYDtcbiAgICAgICAgaHVtaWRpdHlFbGVtZW50LnRleHRDb250ZW50ID0gYEh1bWlkaXR5OiAke2FwcERldGFpbHNPYmouaHVtaWRpdHl9JWA7XG4gICAgICAgIHdpbmRFbGVtZW50LnRleHRDb250ZW50ID0gYFdpbmQ6ICR7YXBwRGV0YWlsc09iai53aW5kX2twaH0ga21waGA7XG4gICAgICAgIGRpc3BsYXlFbGVtZW50LnNldEF0dHJpYnV0ZSgnc3R5bGUnLCAnZGlzcGxheTogZmxleDsnKTtcbiAgICAgIH0gY2F0Y2ggKGVycm9yKSB7XG4gICAgICAgIGVycm9yTWVzc2FnZUVsZW1lbnQudGV4dENvbnRlbnQgPSBlcnJvciBpbnN0YW5jZW9mIEVycm9yXG4gICAgICAgICAgPyBlcnJvci5tZXNzYWdlXG4gICAgICAgICAgOiAnVW5hYmxlIHRvIHJldHJpZXZlIHdlYXRoZXIuIFBsZWFzZSB0cnkgYWdhaW4uJztcbiAgICAgICAgZXJyb3JNZXNzYWdlRWxlbWVudC5oaWRkZW4gPSBmYWxzZTtcbiAgICAgIH1cbiAgICB9XG4gIH0pO1xufVxuXG5leHBvcnQgZGVmYXVsdCBwb3B1bGF0ZURpc3BsYXk7XG4iLCJpbXBvcnQgcG9wdWxhdGVEaXNwbGF5IGZyb20gJy4vZG9tJztcblxucG9wdWxhdGVEaXNwbGF5KCk7XG4iXSwibmFtZXMiOlsiRVJST1JfTUVTU0FHRVMiLCJhc3luYyIsImNpdHkiLCJ0cmltIiwiRXJyb3IiLCJ1cmwiLCJVUkwiLCJyZXNwb25zZSIsIndlYXRoZXIiLCJzZWFyY2hQYXJhbXMiLCJzZXQiLCJmZXRjaCIsIm9rIiwic3RhdHVzIiwianNvbiIsIkFycmF5IiwiaXNBcnJheSIsIm5hbWUiLCJjb3VudHJ5IiwiTnVtYmVyIiwiaXNGaW5pdGUiLCJ0ZW1wX2MiLCJmZWVsc2xpa2VfYyIsImh1bWlkaXR5Iiwid2luZF9rcGgiLCJoYXNWYWxpZFdlYXRoZXJGaWVsZHMiLCJkb2N1bWVudFJlZiIsImRvY3VtZW50IiwibG9va3VwV2VhdGhlciIsImRpc3BsYXlFbGVtZW50IiwicXVlcnlTZWxlY3RvciIsImNpdHlOYW1lRWxlbWVudCIsImNvdW50cnlFbGVtZW50IiwidGVtcEVsZW1lbnQiLCJmZWVsc0xpa2VFbGVtZW50IiwiaHVtaWRpdHlFbGVtZW50Iiwid2luZEVsZW1lbnQiLCJpbnB1dENpdHlFbGVtZW50IiwiZ2V0RWxlbWVudEJ5SWQiLCJzdWJtaXRCdXR0b25FbGVtZW50IiwiZXJyb3JNZXNzYWdlRWxlbWVudCIsImNyZWF0ZUVsZW1lbnQiLCJzZXRBdHRyaWJ1dGUiLCJoaWRkZW4iLCJwYXJlbnRFbGVtZW50IiwiaW5zZXJ0QWRqYWNlbnRFbGVtZW50IiwiYWRkRXZlbnRMaXN0ZW5lciIsImV2ZW50IiwicHJldmVudERlZmF1bHQiLCJpbnB1dFZhbHVlIiwidmFsdWUiLCJ0ZXh0Q29udGVudCIsImFwcERldGFpbHNPYmoiLCJlcnJvciIsIm1lc3NhZ2UiXSwic291cmNlUm9vdCI6IiJ9
+/******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+
+;// ./src/logic.js
+const WEATHER_WORKER_BASE_URL = 'https://project-weather-api.msdanmallan.workers.dev';
+
+const ERROR_MESSAGES = {
+  invalidCity: 'Check the city name and try again.',
+  tooManyRequests: 'Too many searches. Please wait a moment and try again.',
+  unavailable: 'Weather service is temporarily unavailable. Please try again.',
+  invalidResponse: 'Weather service returned an invalid response. Please try again.',
+  network: 'Unable to connect to the weather service. Check your connection and try again.',
+};
+
+function hasValidWeatherFields(weather) {
+  return weather !== null
+    && typeof weather === 'object'
+    && !Array.isArray(weather)
+    && typeof weather.name === 'string'
+    && typeof weather.country === 'string'
+    && Number.isFinite(weather.temp_c)
+    && Number.isFinite(weather.feelslike_c)
+    && Number.isFinite(weather.humidity)
+    && Number.isFinite(weather.wind_kph);
+}
+
+async function extractWeatherDetails(city) {
+  if (typeof city !== 'string' || city.trim() === '') {
+    throw new Error(ERROR_MESSAGES.invalidCity);
+  }
+
+  const url = new URL('/api/weather', WEATHER_WORKER_BASE_URL);
+  url.searchParams.set('city', city);
+
+  let response;
+  try {
+    response = await fetch(url);
+  } catch {
+    throw new Error(ERROR_MESSAGES.network);
+  }
+
+  if (!response.ok) {
+    if (response.status === 400) throw new Error(ERROR_MESSAGES.invalidCity);
+    if (response.status === 429) throw new Error(ERROR_MESSAGES.tooManyRequests);
+    throw new Error(ERROR_MESSAGES.unavailable);
+  }
+
+  let weather;
+  try {
+    weather = await response.json();
+  } catch {
+    throw new Error(ERROR_MESSAGES.invalidResponse);
+  }
+
+  if (!hasValidWeatherFields(weather)) {
+    throw new Error(ERROR_MESSAGES.invalidResponse);
+  }
+
+  return weather;
+}
+
+/* harmony default export */ const logic = (extractWeatherDetails);
+
+;// ./src/dom.js
+
+
+function populateDisplay(documentRef = document, lookupWeather = logic) {
+  const formElement = documentRef.getElementById('weather-search');
+  const displayElement = documentRef.querySelector('.display');
+  const emptyStateElement = documentRef.getElementById('empty-state');
+  const cityNameElement = documentRef.querySelector('.city-name');
+  const countryElement = documentRef.querySelector('.country');
+  const tempElement = documentRef.querySelector('.temp');
+  const feelsLikeElement = documentRef.querySelector('.feels-like');
+  const humidityElement = documentRef.querySelector('.humidity');
+  const windElement = documentRef.querySelector('.wind');
+  const inputCityElement = documentRef.getElementById('city');
+  const submitButtonElement = documentRef.getElementById('submit-button');
+  const submitLabelElement = documentRef.getElementById('submit-label');
+  const statusElement = documentRef.getElementById('search-status');
+  const originalSubmitLabel = submitLabelElement.textContent;
+  let isSearching = false;
+
+  formElement.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isSearching) return;
+    const inputValue = inputCityElement.value.trim();
+
+    if (inputValue === '') {
+      statusElement.textContent = 'Enter a city name to search.';
+      inputCityElement.focus();
+      return;
+    }
+
+    isSearching = true;
+    statusElement.textContent = 'Searching for weather...';
+    submitLabelElement.textContent = 'Searching...';
+    submitButtonElement.disabled = true;
+    displayElement.hidden = true;
+    emptyStateElement.hidden = true;
+    cityNameElement.textContent = '';
+    countryElement.textContent = '';
+    tempElement.textContent = '';
+    feelsLikeElement.textContent = '';
+    humidityElement.textContent = '';
+    windElement.textContent = '';
+
+    try {
+      const appDetailsObj = await lookupWeather(inputValue);
+      cityNameElement.textContent = appDetailsObj.name;
+      countryElement.textContent = appDetailsObj.country;
+      tempElement.textContent = `${appDetailsObj.temp_c} °C`;
+      feelsLikeElement.textContent = `Feels like: ${appDetailsObj.feelslike_c} °C`;
+      humidityElement.textContent = `Humidity: ${appDetailsObj.humidity}%`;
+      windElement.textContent = `Wind: ${appDetailsObj.wind_kph} kmph`;
+      displayElement.hidden = false;
+      emptyStateElement.hidden = true;
+      statusElement.textContent = '';
+    } catch (error) {
+      statusElement.textContent = error instanceof Error
+        ? error.message
+        : 'Unable to retrieve weather. Please try again.';
+    } finally {
+      isSearching = false;
+      submitLabelElement.textContent = originalSubmitLabel;
+      submitButtonElement.disabled = false;
+    }
+  });
+}
+
+/* harmony default export */ const dom = (populateDisplay);
+
+;// ./src/theme.js
+const THEME_STORAGE_KEY = 'atmosphere-theme';
+const THEME_PREFERENCES = ['dark', 'light', 'system'];
+
+function resolveTheme(preference, systemPrefersDark) {
+  if (!THEME_PREFERENCES.includes(preference)) return 'dark';
+  return preference === 'system' ? (systemPrefersDark ? 'dark' : 'light') : preference;
+}
+
+function readThemePreference(windowRef) {
+  try {
+    const preference = windowRef.localStorage.getItem(THEME_STORAGE_KEY);
+    return THEME_PREFERENCES.includes(preference) ? preference : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+function initializeTheme(documentRef = document, windowRef = window) {
+  const initialPreference = documentRef.documentElement.dataset.themePreference;
+  let preference = THEME_PREFERENCES.includes(initialPreference)
+    ? initialPreference
+    : readThemePreference(windowRef);
+  const media = typeof windowRef.matchMedia === 'function'
+    ? windowRef.matchMedia('(prefers-color-scheme: dark)')
+    : { matches: true };
+  const controls = [...documentRef.querySelectorAll('input[name="theme"]')];
+
+  function applyTheme() {
+    const resolved = resolveTheme(preference, media.matches);
+    documentRef.documentElement.dataset.theme = resolved;
+    documentRef.documentElement.style.colorScheme = resolved;
+    const themeColor = documentRef.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = resolved === 'dark' ? '#0A111E' : '#F5F7FB';
+  }
+
+  controls.forEach((control) => {
+    control.checked = control.value === preference;
+    control.addEventListener('change', () => {
+      if (!control.checked) return;
+      try { windowRef.localStorage.setItem(THEME_STORAGE_KEY, control.value); } catch { /* storage may be unavailable */ }
+      preference = control.value;
+      documentRef.documentElement.dataset.themePreference = preference;
+      applyTheme();
+    });
+  });
+
+  if (typeof media.addEventListener === 'function') media.addEventListener('change', applyTheme);
+  else if (typeof media.addListener === 'function') media.addListener(applyTheme);
+  applyTheme();
+  return { get preference() { return preference; }, applyTheme };
+}
+
+;// ./src/index.js
+
+
+
+initializeTheme();
+dom();
+
+/******/ })()
+;

@@ -1,0 +1,16 @@
+[data-theme="light"] {
+  color-scheme: light;
+  --color-background: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-elevated: #e8eef7;
+  --color-accent: #2563eb;
+  --color-sunlight: #805000;
+  --color-mist: #28635a;
+  --color-twilight: #5355a0;
+  --color-alert: #a8323b;
+  --color-text: #172338;
+  --color-muted: #4e5d72;
+  --color-border: #78879b;
+  --color-focus: #8a4b00;
+  --color-action-text: #ffffff;
+}
