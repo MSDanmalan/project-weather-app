@@ -1,55 +1,42 @@
-# 🌤️ project-Weather App
-A fully client-side weather application that demonstrates API integration skills using WeatherAPI. Built with modern JavaScript, bundled using Webpack, and styled with clean, responsive CSS. This project is part of my portfolio to showcase front-end skills with API interaction and development tooling.
+# ATMOSPHERE
 
-## Live preview
-https://msdanmalan.github.io/project-weather-app/
+**Weather, experienced differently.** An atmospheric editorial weather experience built with JavaScript and Webpack. The frontend retrieves live current conditions through the Cloudflare Worker; it does not call WeatherAPI directly.
 
-## 🎯 Key Highlights
-- Real-Time Weather Data via WeatherAPI
-- City Search Functionality for global weather access
-- Responsive Design with minimalistic UI
-- Modular JavaScript structured for clarity
-- Built with Webpack for bundling and development
-- Linted with ESLint for clean, consistent code
-- Deployed via GitHub Pages
+## Development
 
-## 🔧 Technologies Used
-- HTML5
-- CSS3
-- JavaScript (ES6+)
-- WeatherAPI
-- Webpack
-- npm
-- ESLint
+```sh
+npm ci
+npm run build:dev
+npm run build
+npm test
+```
 
-## 📦 Project Structure
-project-weather-app/
-├── dist/                 # Production-ready build
-├── src/
-│   ├── index.html        # HTML template
-│   ├── styles.css        # Styles
-│   ├── main.js           # DOM logic
-│   ├── logic.js          # API interaction
-├── .eslintrc.json        # ESLint configuration
-├── webpack.config.js     # Webpack configuration
-├── package.json          # Project metadata & scripts
+`npm run build:dev` creates a development build with source maps. `npm run build` creates the production static site in `dist/` without source maps. The output keeps `index.html`, `styles.css`, `main.js`, and `images/` at the root level required by the existing GitHub Pages artifact. `npm test` runs frontend and Worker tests.
 
-## 🔌 API Integration
-This app consumes the WeatherAPI to fetch and display current weather details based on user input. Here's a breakdown of the API workflow:
+## Source layout
 
-1. User inputs a city
-2. JavaScript fetches weather data using:
+```text
+src/
+  index.html
+  index.js
+  dom.js
+  logic.js
+  theme.js
+  styles/
+    tokens.css
+    themes.css
+    base.css
+    layout.css
+  assets/images/
+test/
+worker/
+dist/                 # Generated static deployment output
+```
 
-fetch(`https://api.weatherapi.com/v1/current.json?key=YOUR_API_KEY&q=${city}`);
-Data is extracted, parsed, and rendered on the UI dynamically.
+The Webpack configuration emits the HTML, combines the local CSS layers, and bundles application modules. Webpack emits image assets that are referenced by the HTML, CSS, or JavaScript; the preserved photograph remains in `src/assets/images/` but is currently unused, so it is excluded from the production output. Its licensing and attribution have not been verified.
 
-API fields used:
-- location.name
-- location.country
-- current.temp_c
-- current.feelslike_c
-- current.humidity
-- current.wind_kph
+## Weather Worker
 
-## 📖 License
-This project is licensed under the MIT License.
+The browser calls `https://project-weather-api.msdanmallan.workers.dev/api/weather?city=...`. The Worker reads its WeatherAPI credential from the `WEATHER_API_KEY` environment binding. Keep that credential in Worker configuration only. See [worker/README.md](worker/README.md) for local Worker development and endpoint behavior.
+
+The theme preference defaults to Dark, can be set to Light or System, and explicit choices are stored in local storage. System follows the operating-system color preference.
