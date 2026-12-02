@@ -9,14 +9,38 @@ const BASE_URL = 'https://weather-worker.example.workers.dev';
 const originalFetch = globalThis.fetch;
 const originalCaches = Object.getOwnPropertyDescriptor(globalThis, 'caches');
 
+const NOW_EPOCH = 1795705200;
 const validPayload = {
-  location: { name: 'St. John’s', country: 'Canada', extra: 'ignored' },
+  location: {
+    name: 'St. John’s', country: 'Canada', localtime: '2026-11-26 14:00',
+    localtime_epoch: NOW_EPOCH - 3600, tz_id: 'Africa/Lagos', extra: 'ignored',
+  },
   current: {
     temp_c: 12.5,
     feelslike_c: 10.2,
     humidity: 71,
     wind_kph: 14.4,
-    condition: { text: 'ignored' },
+    last_updated_epoch: NOW_EPOCH,
+    condition: { text: 'Partly cloudy', code: 1003 },
+  },
+  forecast: {
+    forecastday: [
+      { date: '2026-11-26', day: { mintemp_c: 24, maxtemp_c: 34, daily_chance_of_rain: 20, condition: { text: 'Partly cloudy', code: 1003 } } },
+      { date: '2026-11-27', day: { mintemp_c: 23, maxtemp_c: 33, daily_chance_of_rain: 30, condition: { text: 'Cloudy', code: 1006 } } },
+      { date: '2026-11-28', day: { mintemp_c: 22, maxtemp_c: 32, daily_chance_of_rain: 40, condition: { text: 'Light rain', code: 1183 } } },
+    ].map((forecastDay, dayIndex) => ({
+      ...forecastDay,
+      hour: Array.from({ length: 24 }, (_, hourIndex) => {
+        const hourOffset = dayIndex * 24 + hourIndex;
+        return {
+          time_epoch: NOW_EPOCH + hourOffset * 3600,
+          time: `2026-11-${String(26 + Math.floor((14 + hourOffset) / 24)).padStart(2, '0')} ${String((14 + hourOffset) % 24).padStart(2, '0')}:00`,
+          temp_c: 30 + hourOffset / 10,
+          condition: { text: 'Partly cloudy', code: 1003 },
+          chance_of_rain: 10,
+        };
+      }),
+    })),
   },
   extra: 'ignored',
 };
@@ -101,10 +125,18 @@ test('normalizes a city, URL-encodes it, and returns only approved fields', asyn
   assert.equal(response.headers.get('Cache-Control'), 'public, max-age=60');
   assert.equal(upstreamUrl.searchParams.get('q'), 'St. John’s');
   assert.equal(upstreamUrl.searchParams.get('key'), API_KEY);
-  assert.deepEqual(Object.keys(data), ['name', 'country', 'temp_c', 'feelslike_c', 'humidity', 'wind_kph']);
-  assert.equal(data.name, 'St. John’s');
+  assert.equal(upstreamUrl.pathname, '/v1/forecast.json');
+  assert.equal(upstreamUrl.searchParams.get('days'), '3');
+  assert.deepEqual(Object.keys(data), ['location', 'current', 'hourly', 'daily']);
+  assert.deepEqual(Object.keys(data.location), ['name', 'country', 'localtime', 'tz_id']);
+  assert.deepEqual(Object.keys(data.current), ['temp_c', 'feelslike_c', 'humidity', 'wind_kph', 'condition']);
+  assert.equal(data.location.name, 'St. John’s');
+  assert.equal(data.hourly.length, 24);
+  assert.equal(data.hourly[0].time_epoch, NOW_EPOCH);
+  assert.equal(data.daily.length, 3);
+  assert.equal(data.daily[2].date, '2026-11-28');
   assert.equal(JSON.stringify(data).includes(API_KEY), false);
-  assert.equal('condition' in data, false);
+  assert.equal('extra' in data, false);
 });
 
 test('collapses repeated whitespace before making the upstream request', async () => {
@@ -114,6 +146,68 @@ test('collapses repeated whitespace before making the upstream request', async (
   };
   const response = await invoke(makeRequest('/api/weather?city=New%20%20%20York'));
   assert.equal(response.status, 200);
+});
+
+test('uses the observation epoch, excludes past hours, and returns a sorted 24-hour window', async () => {
+  const payload = structuredClone(validPayload);
+  payload.forecast.forecastday[0].hour.unshift({
+    ...payload.forecast.forecastday[0].hour[0],
+    time_epoch: NOW_EPOCH - 3600,
+    time: '2026-11-26 13:00',
+  });
+  globalThis.fetch = async () => Response.json(payload);
+
+  const response = await invoke(makeRequest());
+  const data = await response.json();
+  const epochs = data.hourly.map((hour) => hour.time_epoch);
+
+  assert.equal(response.status, 200);
+  assert.equal(data.hourly.length, 24);
+  assert.equal(epochs[0], NOW_EPOCH);
+  assert.equal(epochs.at(-1), NOW_EPOCH + 23 * 3600);
+  assert.equal(epochs.includes(NOW_EPOCH - 3600), false);
+  assert.deepEqual(epochs, [...epochs].sort((first, second) => first - second));
+  assert.equal(epochs[1] - epochs[0], 3600);
+});
+
+test('keeps the 24-hour window contiguous across midnight and forecast-day boundaries', async () => {
+  const payload = structuredClone(validPayload);
+  const startEpoch = NOW_EPOCH + 6 * 3600;
+  payload.current.last_updated_epoch = startEpoch;
+  globalThis.fetch = async () => Response.json(payload);
+
+  const response = await invoke(makeRequest());
+  const data = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(data.hourly.length, 24);
+  assert.equal(data.hourly[0].time, '2026-11-26 20:00');
+  assert.equal(data.hourly[4].time, '2026-11-27 00:00');
+  assert.equal(data.hourly[23].time, '2026-11-27 19:00');
+  assert.equal(data.hourly[23].time_epoch, startEpoch + 23 * 3600);
+});
+
+test('rejects missing observation timestamps and malformed forecast data', async (t) => {
+  const cases = [
+    ['missing observation epoch', (payload) => { delete payload.current.last_updated_epoch; }],
+    ['non-finite observation epoch', (payload) => { payload.current.last_updated_epoch = null; }],
+    ['missing hourly forecast', (payload) => { delete payload.forecast.forecastday[1].hour; }],
+    ['missing daily field', (payload) => { delete payload.forecast.forecastday[2].day.maxtemp_c; }],
+    ['missing hourly field', (payload) => { delete payload.forecast.forecastday[0].hour[0].temp_c; }],
+  ];
+
+  for (const [label, corrupt] of cases) {
+    await t.test(label, async () => {
+      globalThis.fetch = async () => {
+        const payload = structuredClone(validPayload);
+        corrupt(payload);
+        return Response.json(payload);
+      };
+      const response = await invoke(makeRequest());
+      assert.equal(response.status, 502);
+      assert.equal((await response.json()).error.code, 'upstream_failure');
+    });
+  }
 });
 
 test('rejects missing, repeated, malformed, and overlong city input', async (t) => {
@@ -404,13 +498,38 @@ test('uses normalized city cache keys and stores the 60-second cache lifetime', 
   globalThis.fetch = async () => Response.json(validPayload);
   await invoke(makeRequest('/api/weather?city=New%20York'));
   const firstKey = [...entries.keys()][0];
-  assert.equal(new URL(firstKey).pathname, '/__weather_cache');
+  assert.equal(new URL(firstKey).pathname, '/__weather_forecast_cache_v1');
   assert.equal(new URL(firstKey).searchParams.get('city'), 'new york');
   assert.equal(entries.get(firstKey).headers.get('Cache-Control'), 'public, max-age=60');
   await invoke(makeRequest('/api/weather?city=new%20york'));
   assert.equal(entries.size, 1);
   await invoke(makeRequest('/api/weather?city=Paris'));
   assert.equal(entries.size, 2);
+});
+
+test('ignores an invalid cached forecast and fetches a fresh valid response', async () => {
+  const { entries } = installCache();
+  const cacheKey = new URL('/__weather_forecast_cache_v1', BASE_URL);
+  cacheKey.searchParams.set('city', 'london');
+  entries.set(cacheKey.toString(), Response.json({
+    location: { name: 'London', country: 'United Kingdom', localtime: '2026-11-26 14:00', tz_id: 'Europe/London' },
+    current: { temp_c: 10, feelslike_c: 9, humidity: 70, wind_kph: 5, condition: { text: 'Cloudy', code: 1006 } },
+    hourly: [],
+    daily: [],
+  }));
+
+  let upstreamCalls = 0;
+  globalThis.fetch = async () => {
+    upstreamCalls += 1;
+    return Response.json(validPayload);
+  };
+  const response = await invoke(makeRequest());
+  const data = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(upstreamCalls, 1);
+  assert.equal(data.hourly.length, 24);
+  assert.equal(data.daily.length, 3);
 });
 
 test('ignores asynchronous cache write failures on successful requests', async () => {
