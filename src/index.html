@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-theme-preference="dark" data-atmosphere="neutral">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0A111E" />
+    <meta name="description" content="ATMOSPHERE — Weather, experienced differently." />
+    <title>ATMOSPHERE — Weather, experienced differently.</title>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const validPreferences = ['dark', 'light', 'system'];
+        try {
+          const stored = window.localStorage.getItem('atmosphere-theme');
+          if (validPreferences.includes(stored)) root.dataset.themePreference = stored;
+        } catch {}
+        const preference = root.dataset.themePreference;
+        const systemDark = typeof window.matchMedia === 'function'
+          ? window.matchMedia('(prefers-color-scheme: dark)').matches
+          : true;
+        root.dataset.theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="ATMOSPHERE home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-copy">
+          <span class="brand-name">ATMOSPHERE</span>
+          <span class="brand-tagline">Weather, experienced differently.</span>
+        </span>
+      </a>
+      <fieldset class="theme-control">
+        <legend>Appearance</legend>
+        <label><input type="radio" name="theme" value="dark" /> <span>Dark</span></label>
+        <label><input type="radio" name="theme" value="light" /> <span>Light</span></label>
+        <label><input type="radio" name="theme" value="system" /> <span>System</span></label>
+      </fieldset>
+    </header>
+    <script>
+      document.querySelectorAll('input[name="theme"]').forEach((control) => {
+        control.checked = control.value === document.documentElement.dataset.themePreference;
+      });
+    </script>
+    <main id="main-content">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">A moment, somewhere</p>
+        <h1 id="page-title">Find your weather.</h1>
+        <p class="intro-copy">A clearer sense of the conditions around you.</p>
+        <form class="search-form" id="weather-search" role="search">
+          <label for="city">Location</label>
+          <div class="search-row">
+            <input type="search" name="city" id="city" autocomplete="off" placeholder="Enter a city name" required />
+            <button type="submit" id="submit-button"><span id="submit-label">Explore</span> <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+        <p class="search-status" id="search-status" data-state="idle" role="status" aria-live="polite"></p>
+      </section>
+      <section class="weather-region" aria-label="Weather forecast">
+        <div class="empty-state" id="empty-state">
+          <span class="weather-glyph" aria-hidden="true">◌</span>
+          <p>Your next place is waiting.</p>
+          <span>Search for a location to see its weather.</span>
+        </div>
+        <article class="display" aria-live="off" hidden>
+          <div class="weather-heading">
+            <p class="eyebrow">Current conditions</p>
+            <h2><span class="city-name"></span><span class="country"></span></h2>
+            <p class="local-time"></p>
+          </div>
+          <div class="weather-reading">
+            <div class="primary-reading">
+              <p class="temp"></p>
+              <p class="condition-line"><span class="weather-mark current-mark" aria-hidden="true">◌</span><span class="condition"></span></p>
+            </div>
+            <p class="feels-like"></p>
+          </div>
+          <dl class="weather-details">
+            <div><dt>Humidity</dt><dd class="humidity"></dd></div>
+            <div><dt>Wind</dt><dd class="wind"></dd></div>
+          </dl>
+          <section class="forecast-section hourly-section" aria-labelledby="hourly-title">
+            <div class="section-heading">
+              <p class="eyebrow">The day ahead</p>
+              <h3 id="hourly-title">Next 24 hours</h3>
+            </div>
+            <div class="hourly-scroll" role="region" tabindex="0" aria-label="Hourly weather forecast. Scroll horizontally to view all 24 hours.">
+              <ol class="hourly-list" id="hourly-forecast"></ol>
+            </div>
+          </section>
+          <section class="forecast-section daily-section" aria-labelledby="daily-title">
+            <div class="section-heading">
+              <p class="eyebrow">A little further out</p>
+              <h3 id="daily-title">Three-day outlook</h3>
+            </div>
+            <ol class="daily-list" id="daily-forecast"></ol>
+          </section>
+        </article>
+      </section>
+    </main>
+    <footer class="site-footer"><span>ATMOSPHERE</span><span>Weather, experienced differently.</span></footer>
+  </body>
+</html>

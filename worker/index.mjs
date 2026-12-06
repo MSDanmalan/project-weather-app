@@ -3,7 +3,9 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:8080',
 ]);
 
-const WEATHER_API_URL = 'https://api.weatherapi.com/v1/current.json';
+const WEATHER_API_URL = 'https://api.weatherapi.com/v1/forecast.json';
+const FORECAST_DAYS = 3;
+const HOURLY_FORECAST_MS = 24 * 60 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 5_000;
 const CACHE_TTL_SECONDS = 60;
 const MAX_CITY_LENGTH = 100;
@@ -47,32 +49,124 @@ function normalizeCity(value) {
   return city;
 }
 
+function isCondition(condition) {
+  return typeof condition?.text === 'string' && Number.isFinite(condition.code);
+}
+
+function isWeatherResponse(weather) {
+  return weather !== null
+    && typeof weather === 'object'
+    && typeof weather.location?.name === 'string'
+    && typeof weather.location?.country === 'string'
+    && typeof weather.location?.localtime === 'string'
+    && typeof weather.location?.tz_id === 'string'
+    && Number.isFinite(weather.current?.temp_c)
+    && Number.isFinite(weather.current?.feelslike_c)
+    && Number.isFinite(weather.current?.humidity)
+    && Number.isFinite(weather.current?.wind_kph)
+    && typeof weather.current?.is_day === 'boolean'
+    && isCondition(weather.current?.condition)
+    && Array.isArray(weather.hourly)
+    && weather.hourly.length > 0
+    && weather.hourly.every((hour) => Number.isFinite(hour.time_epoch)
+      && typeof hour.time === 'string'
+      && Number.isFinite(hour.temp_c)
+      && isCondition(hour.condition)
+      && Number.isFinite(hour.chance_of_rain))
+    && Array.isArray(weather.daily)
+    && weather.daily.length === FORECAST_DAYS
+    && weather.daily.every((day) => typeof day.date === 'string'
+      && Number.isFinite(day.min_temp_c)
+      && Number.isFinite(day.max_temp_c)
+      && isCondition(day.condition)
+      && Number.isFinite(day.chance_of_rain));
+}
+
 function extractWeatherFields(payload) {
   const location = payload?.location;
   const current = payload?.current;
+  const forecastDays = payload?.forecast?.forecastday;
   if (
     typeof location?.name !== 'string'
     || typeof location?.country !== 'string'
+    || typeof location?.localtime !== 'string'
+    || !Number.isFinite(location?.localtime_epoch)
+    || typeof location?.tz_id !== 'string'
     || !Number.isFinite(current?.temp_c)
     || !Number.isFinite(current?.feelslike_c)
     || !Number.isFinite(current?.humidity)
     || !Number.isFinite(current?.wind_kph)
+    || !Number.isFinite(current?.last_updated_epoch)
+    || !Number.isInteger(current?.is_day)
+    || ![0, 1].includes(current.is_day)
+    || !isCondition(current?.condition)
+    || !Array.isArray(forecastDays)
+    || forecastDays.length < FORECAST_DAYS
+    || !forecastDays.slice(0, FORECAST_DAYS).every((forecastDay) => forecastDay
+      && typeof forecastDay.date === 'string'
+      && Array.isArray(forecastDay.hour)
+      && Number.isFinite(forecastDay.day?.mintemp_c)
+      && Number.isFinite(forecastDay.day?.maxtemp_c)
+      && Number.isFinite(forecastDay.day?.daily_chance_of_rain)
+      && isCondition(forecastDay.day?.condition))
   ) {
     return null;
   }
 
-  return {
-    name: location.name,
-    country: location.country,
-    temp_c: current.temp_c,
-    feelslike_c: current.feelslike_c,
-    humidity: current.humidity,
-    wind_kph: current.wind_kph,
+  const nowEpoch = current.last_updated_epoch;
+  const hourly = forecastDays.slice(0, FORECAST_DAYS).flatMap((forecastDay) => forecastDay.hour)
+    .filter((hour) => Number.isFinite(hour?.time_epoch)
+      && hour.time_epoch >= nowEpoch
+      && hour.time_epoch < nowEpoch + HOURLY_FORECAST_MS)
+    .sort((first, second) => first.time_epoch - second.time_epoch)
+    .slice(0, 24)
+    .map((hour) => ({
+      time_epoch: hour.time_epoch,
+      time: hour.time,
+      temp_c: hour.temp_c,
+      condition: { text: hour.condition?.text, code: hour.condition?.code },
+      chance_of_rain: hour.chance_of_rain,
+    }));
+
+  if (hourly.length !== 24 || hourly.some((hour, index) => (
+    index > 0 && hour.time_epoch - hourly[index - 1].time_epoch !== 3600
+  ))) return null;
+
+  const daily = forecastDays.slice(0, FORECAST_DAYS).map((forecastDay) => ({
+    date: forecastDay.date,
+    min_temp_c: forecastDay.day?.mintemp_c,
+    max_temp_c: forecastDay.day?.maxtemp_c,
+    condition: {
+      text: forecastDay.day?.condition?.text,
+      code: forecastDay.day?.condition?.code,
+    },
+    chance_of_rain: forecastDay.day?.daily_chance_of_rain,
+  }));
+
+  const weather = {
+    location: {
+      name: location.name,
+      country: location.country,
+      localtime: location.localtime,
+      tz_id: location.tz_id,
+    },
+    current: {
+      temp_c: current.temp_c,
+      feelslike_c: current.feelslike_c,
+      humidity: current.humidity,
+      wind_kph: current.wind_kph,
+      is_day: current.is_day === 1,
+      condition: { text: current.condition.text, code: current.condition.code },
+    },
+    hourly,
+    daily,
   };
+
+  return isWeatherResponse(weather) ? weather : null;
 }
 
 function makeCacheKey(requestUrl, city) {
-  const cacheUrl = new URL('/__weather_cache', requestUrl);
+  const cacheUrl = new URL('/__weather_forecast_cache_v1', requestUrl);
   cacheUrl.searchParams.set('city', city.toLocaleLowerCase('en-US'));
   return new Request(cacheUrl.toString(), { method: 'GET' });
 }
@@ -119,7 +213,7 @@ async function handleWeather(request, env, ctx, origin, url) {
       const cached = await cache.match(cacheKey);
       if (cached) {
         const data = await cached.json();
-        if (extractWeatherFields({ location: { name: data.name, country: data.country }, current: data })) {
+        if (isWeatherResponse(data)) {
           return jsonResponse(data, 200, origin, { cache: true });
         }
       }
@@ -131,6 +225,7 @@ async function handleWeather(request, env, ctx, origin, url) {
   const upstreamUrl = new URL(WEATHER_API_URL);
   upstreamUrl.searchParams.set('key', env.WEATHER_API_KEY);
   upstreamUrl.searchParams.set('q', city);
+  upstreamUrl.searchParams.set('days', String(FORECAST_DAYS));
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
