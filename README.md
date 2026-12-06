@@ -18,7 +18,17 @@ ATMOSPHERE is a responsive weather experience that pairs live conditions and for
 
 ## Screenshots
 
-Project screenshots are not tracked in the repository yet. They can be added in a future update.
+![Dark theme, sunny conditions, and the full forecast](docs/screenshots/atmosphere-dark-sunny-desktop.png)
+
+*Dark theme with current conditions, the 24-hour timeline, and three-day forecast.*
+
+![Light theme with rainy conditions](docs/screenshots/atmosphere-light-rainy-desktop.png)
+
+*Light theme with a rainy weather atmosphere.*
+
+![ATMOSPHERE at a 320px mobile viewport](docs/screenshots/atmosphere-dark-sunny-mobile.png)
+
+*Compact mobile layout with current conditions and daily forecast rows.*
 
 ## Technology
 
