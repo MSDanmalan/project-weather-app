@@ -21,6 +21,7 @@ const validPayload = {
     humidity: 71,
     wind_kph: 14.4,
     last_updated_epoch: NOW_EPOCH,
+    is_day: 1,
     condition: { text: 'Partly cloudy', code: 1003 },
   },
   forecast: {
@@ -129,7 +130,8 @@ test('normalizes a city, URL-encodes it, and returns only approved fields', asyn
   assert.equal(upstreamUrl.searchParams.get('days'), '3');
   assert.deepEqual(Object.keys(data), ['location', 'current', 'hourly', 'daily']);
   assert.deepEqual(Object.keys(data.location), ['name', 'country', 'localtime', 'tz_id']);
-  assert.deepEqual(Object.keys(data.current), ['temp_c', 'feelslike_c', 'humidity', 'wind_kph', 'condition']);
+  assert.deepEqual(Object.keys(data.current), ['temp_c', 'feelslike_c', 'humidity', 'wind_kph', 'is_day', 'condition']);
+  assert.equal(data.current.is_day, true);
   assert.equal(data.location.name, 'St. John’s');
   assert.equal(data.hourly.length, 24);
   assert.equal(data.hourly[0].time_epoch, NOW_EPOCH);
@@ -194,6 +196,9 @@ test('rejects missing observation timestamps and malformed forecast data', async
     ['missing hourly forecast', (payload) => { delete payload.forecast.forecastday[1].hour; }],
     ['missing daily field', (payload) => { delete payload.forecast.forecastday[2].day.maxtemp_c; }],
     ['missing hourly field', (payload) => { delete payload.forecast.forecastday[0].hour[0].temp_c; }],
+    ['missing day/night field', (payload) => { delete payload.current.is_day; }],
+    ['invalid day/night value', (payload) => { payload.current.is_day = 2; }],
+    ['wrong day/night type', (payload) => { payload.current.is_day = '1'; }],
   ];
 
   for (const [label, corrupt] of cases) {
@@ -368,6 +373,22 @@ test('returns generic errors for upstream HTTP and malformed JSON failures witho
     assert.equal(response.status, 502);
     assert.equal(entries.size, 0);
   });
+
+  for (const [label, value] of [
+    ['missing is_day', undefined],
+    ['invalid is_day', 2],
+    ['wrong is_day type', '1'],
+  ]) {
+    await t.test(label, async () => {
+      const payload = structuredClone(validPayload);
+      if (value === undefined) delete payload.current.is_day;
+      else payload.current.is_day = value;
+      globalThis.fetch = async () => Response.json(payload);
+      const response = await invoke(makeRequest());
+      assert.equal(response.status, 502);
+      assert.equal(entries.size, 0);
+    });
+  }
 });
 
 test('maps WeatherAPI location-not-found errors to a safe 404', async () => {

@@ -64,6 +64,7 @@ function isWeatherResponse(weather) {
     && Number.isFinite(weather.current?.feelslike_c)
     && Number.isFinite(weather.current?.humidity)
     && Number.isFinite(weather.current?.wind_kph)
+    && typeof weather.current?.is_day === 'boolean'
     && isCondition(weather.current?.condition)
     && Array.isArray(weather.hourly)
     && weather.hourly.length > 0
@@ -96,6 +97,8 @@ function extractWeatherFields(payload) {
     || !Number.isFinite(current?.humidity)
     || !Number.isFinite(current?.wind_kph)
     || !Number.isFinite(current?.last_updated_epoch)
+    || !Number.isInteger(current?.is_day)
+    || ![0, 1].includes(current.is_day)
     || !isCondition(current?.condition)
     || !Array.isArray(forecastDays)
     || forecastDays.length < FORECAST_DAYS
@@ -152,6 +155,7 @@ function extractWeatherFields(payload) {
       feelslike_c: current.feelslike_c,
       humidity: current.humidity,
       wind_kph: current.wind_kph,
+      is_day: current.is_day === 1,
       condition: { text: current.condition.text, code: current.condition.code },
     },
     hourly,
