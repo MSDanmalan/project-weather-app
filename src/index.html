@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-theme-preference="dark">
+<html lang="en" data-theme="dark" data-theme-preference="dark" data-atmosphere="neutral">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -58,27 +58,47 @@
             <button type="submit" id="submit-button"><span id="submit-label">Explore</span> <span aria-hidden="true">→</span></button>
           </div>
         </form>
-        <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+        <p class="search-status" id="search-status" data-state="idle" role="status" aria-live="polite"></p>
       </section>
-      <section class="weather-region" aria-label="Current weather">
+      <section class="weather-region" aria-label="Weather forecast">
         <div class="empty-state" id="empty-state">
           <span class="weather-glyph" aria-hidden="true">◌</span>
           <p>Your next place is waiting.</p>
           <span>Search for a location to see its weather.</span>
         </div>
-        <article class="display" aria-live="polite" aria-atomic="true" hidden>
+        <article class="display" aria-live="off" hidden>
           <div class="weather-heading">
             <p class="eyebrow">Current conditions</p>
             <h2><span class="city-name"></span><span class="country"></span></h2>
+            <p class="local-time"></p>
           </div>
           <div class="weather-reading">
-            <p class="temp"></p>
+            <div class="primary-reading">
+              <p class="temp"></p>
+              <p class="condition-line"><span class="weather-mark current-mark" aria-hidden="true">◌</span><span class="condition"></span></p>
+            </div>
             <p class="feels-like"></p>
           </div>
           <dl class="weather-details">
             <div><dt>Humidity</dt><dd class="humidity"></dd></div>
             <div><dt>Wind</dt><dd class="wind"></dd></div>
           </dl>
+          <section class="forecast-section hourly-section" aria-labelledby="hourly-title">
+            <div class="section-heading">
+              <p class="eyebrow">The day ahead</p>
+              <h3 id="hourly-title">Next 24 hours</h3>
+            </div>
+            <div class="hourly-scroll" role="region" tabindex="0" aria-label="Hourly weather forecast. Scroll horizontally to view all 24 hours.">
+              <ol class="hourly-list" id="hourly-forecast"></ol>
+            </div>
+          </section>
+          <section class="forecast-section daily-section" aria-labelledby="daily-title">
+            <div class="section-heading">
+              <p class="eyebrow">A little further out</p>
+              <h3 id="daily-title">Three-day outlook</h3>
+            </div>
+            <ol class="daily-list" id="daily-forecast"></ol>
+          </section>
         </article>
       </section>
     </main>
